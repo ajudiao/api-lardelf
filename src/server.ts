@@ -1,14 +1,10 @@
-import express, { type Express, type Request, type Response } from "express";
+import { app } from "./app.js";
+import env from "./settings/env.js";
 
-const app: Express = express();
-const port = process.env.PORT || 3000;
-
-app.use(express.json());
-
-app.get("/", (req: Request, res: Response) => {
-  res.send("Olá do Express com TypeScript!");
-});
-
-app.listen(port, () => {
-  console.log(`Servidor a correr em http://localhost:${port}`);
+app.listen({ port: env.PORT }, (err) => {
+  if (err) {
+    console.error(err);
+    process.exit(1);
+  }
+  console.log(`Server is running on http://localhost:${env.PORT}`);
 });

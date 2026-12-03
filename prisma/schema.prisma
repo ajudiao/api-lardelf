@@ -17,14 +17,144 @@ enum Role {
   AGENT
 }
 
+enum Type {
+  INDIVIDUAL
+  COMPANY
+}
+
 model User {
-  id String @id @default(uuid())
-  name String
-  email String @unique
-  role Role 
-  password String
-  createAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  role          Role
+  password_hash String
+  createAt      DateTime @default(now())
+  updatedAt     DateTime @default(now())
 
   @@map("users")
+}
+
+model Client {
+  id            String         @id @default(uuid())
+  type          Type
+  name          String
+  company_name  String?
+  email         String         @unique
+  phone         String
+  address       String
+  municipality  String
+  createAt      DateTime       @default(now())
+  updatedAt     DateTime       @default(now())
+  solicitations Solicitation[]
+
+  @@map("clients")
+}
+
+model Service {
+  id                String             @id @default(uuid())
+  name              String
+  slug              String             @unique
+  description       String
+  isActive          Boolean            @default(true)
+  createAt          DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  solicitations     Solicitation[]
+  candidateServices CandidateService[]
+
+  @@map("services")
+}
+
+enum SolicitationStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Solicitation {
+  id                    String                 @id @default(uuid())
+  client                Client                 @relation(fields: [clientId], references: [id])
+  clientId              String
+  service               Service                @relation(fields: [serviceId], references: [id])
+  serviceId             String
+  location              String
+  schedule              DateTime
+  salaryMin             Float
+  salaryMax             Float
+  description           String
+  status                SolicitationStatus     @default(PENDING)
+  assignedAgentId       String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @default(now())
+  candidateApplications CandidateApplication[]
+}
+
+enum CandidateAvailability {
+  IMMEDIATE
+  FULL_TIME
+  PART_TIME
+  WEEKENDS
+  NEGOTIABLE
+}
+
+enum CandidateStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  HIRED
+}
+
+model Candidate {
+  id                    String                 @id @default(uuid())
+  fullName              String
+  email                 String                 @unique
+  phone                 String
+  birthDate             DateTime
+  address               String
+  municipality          String
+  availability          CandidateAvailability
+  skills                String
+  experiences           String
+  status                CandidateStatus        @default(PENDING)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @default(now())
+  candidateServices     CandidateService[]
+  candidateApplications CandidateApplication[]
+
+  @@map("candidates")
+}
+
+// interest areas for candidates, such as "Software Development", "Marketing", etc.
+model CandidateService {
+  id          String    @id @default(uuid())
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  candidateId String
+  service     Service   @relation(fields: [serviceId], references: [id])
+  serviceId   String
+
+  experienceYears Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now())
+
+  @@map("interest_areas")
+}
+
+enum CandidateApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model CandidateApplication {
+  id             String                     @id @default(uuid())
+  candidate      Candidate                  @relation(fields: [candidateId], references: [id])
+  candidateId    String
+  solicitation   Solicitation               @relation(fields: [solicitationId], references: [id])
+  solicitationId String
+  status         CandidateApplicationStatus @default(PENDING)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @default(now())
+
+  @@map("candidate_applications")
 }

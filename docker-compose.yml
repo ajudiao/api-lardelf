@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: kamba_jobs_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kamba_jobs_admin
+      POSTGRES_PASSWORD: kamba_jobs
+      POSTGRES_DB: kamba_jobs_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
